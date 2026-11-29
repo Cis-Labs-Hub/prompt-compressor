@@ -1,0 +1,57 @@
+"""Export the compressor to ONNX (fp32 + dynamic int8) in the transformers.js / optimum layout
+(onnx/model.onnx, onnx/model_quantized.onnx) and check parity against PyTorch.
+Usage: python export_onnx.py --model /content/prompt-compressor-bert-base-multilingual-cased --out /content/onnx
+"""
+import argparse, json, os, subprocess, sys, time
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--model", required=True)
+    ap.add_argument("--out", default="/content/onnx")
+    args = ap.parse_args()
+    try:
+        import onnxruntime  # noqa: F401
+    except ImportError:
+        subprocess.run([sys.executable, "-m", "pip", "install", "-q", "onnx", "onnxruntime", "onnxscript"], check=True)
+    import numpy as np, torch, onnxruntime as ort
+    from onnxruntime.quantization import quantize_dynamic, QuantType
+    from transformers import AutoTokenizer, AutoModelForTokenClassification
+
+    os.makedirs(args.out, exist_ok=True)
+    tok = AutoTokenizer.from_pretrained(args.model)
+    model = AutoModelForTokenClassification.from_pretrained(args.model).eval()
+    enc = tok(["Hello world, this is a test of the export.", "Ceci est un test."], padding=True, return_tensors="pt")
+    fp32 = os.path.join(args.out, "model.onnx")
+    torch.onnx.export(model, (enc["input_ids"], enc["attention_mask"], enc["token_type_ids"]), fp32,
+                      input_names=["input_ids", "attention_mask", "token_type_ids"], output_names=["logits"],
+                      dynamic_axes={k: {0: "batch", 1: "seq"} for k in ["input_ids", "attention_mask", "token_type_ids", "logits"]},
+                      opset_version=17, dynamo=False)
+    q8 = os.path.join(args.out, "model_quantized.onnx")
+    quantize_dynamic(fp32, q8, weight_type=QuantType.QInt8)
+
+    texts = ["The quarterly report shows revenue grew 12% while costs fell, driven by lower energy prices.",
+             "東京で開かれた会議では、来年度の予算について議論されました。",
+             "Der Ausschuss hat beschlossen, das Budget im nächsten Jahr zu erhöhen."]
+    e = tok(texts, padding=True, return_tensors="pt")
+    with torch.inference_mode():
+        ref = torch.softmax(model(**e).logits, -1)[..., 1].numpy()
+    feeds = {k: e[k].numpy() for k in ["input_ids", "attention_mask", "token_type_ids"]}
+    report = {}
+    for name, path in [("fp32", fp32), ("int8", q8)]:
+        s = ort.InferenceSession(path, providers=["CPUExecutionProvider"])
+        t = time.time(); logits = s.run(["logits"], feeds)[0]; dt = time.time() - t
+        p = np.exp(logits) / np.exp(logits).sum(-1, keepdims=True)
+        m = e["attention_mask"].numpy().astype(bool)
+        diff = np.abs(p[..., 1] - ref)[m]
+        # rank agreement: fraction of tokens on the same side of the median keep-prob
+        agree = float(((p[..., 1][m] > np.median(ref[m])) == (ref[m] > np.median(ref[m]))).mean())
+        report[name] = {"max_abs_diff": float(diff.max()), "mean_abs_diff": float(diff.mean()),
+                        "median_split_agreement": agree, "mb": round(os.path.getsize(path) / 1e6, 1),
+                        "cpu_ms_batch3": round(dt * 1000, 1)}
+    json.dump(report, open(os.path.join(args.out, "parity.json"), "w"), indent=2)
+    print(json.dumps(report, indent=2))
+
+
+if __name__ == "__main__":
+    main()

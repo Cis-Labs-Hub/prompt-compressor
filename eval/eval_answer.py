@@ -28,7 +28,7 @@ def main():
     print(f"[answer] {len(rows)} to answer", flush=True)
 
     from vllm import LLM, SamplingParams
-    llm = LLM(model=args.target, quantization=(args.quant or None), max_model_len=args.max_model_len,
+    llm = LLM(model=args.target, quantization=(None if args.quant in ("", "none") else args.quant), max_model_len=args.max_model_len,
               gpu_memory_utilization=0.90, limit_mm_per_prompt={"image": 0, "video": 0, "audio": 0})
     tok = llm.get_tokenizer()
     msgs, sps = [], []

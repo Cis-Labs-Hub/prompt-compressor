@@ -1,23 +1,43 @@
 #!/bin/bash
-# Full product-#1 pipeline on one Colab L4 VM. Each stage is resumable/skip-if-done.
-# Stages: install -> gen labels (teacher) -> train mBERT compressor -> eval (A compress, B answer, C score)
-# Usage: nohup bash pipeline_full.sh [STAGES] > pipeline.log 2>&1 &   (default STAGES="gen train evalA evalB score")
-STAGES=${1:-"gen train evalA evalB score"}
+# Product-#1 pipeline on a Colab L4 VM. Each stage is resumable/skip-if-done.
+# Stages: gen, train, evalA_base, evalB_base, evalA_ours, evalB_ours, score, onnx
+# Usage: setsid nohup bash pipeline_full.sh "gen train evalA_ours evalB_ours" > pipeline.log 2>&1 < /dev/null &
+STAGES=${1:-"gen train evalA_base evalB_base evalA_ours evalB_ours score"}
 cd /content
 OURS=/content/prompt-compressor-bert-base-multilingual-cased   # path must contain the mBERT name (llmlingua dispatch)
+OURS_XL=/content/prompt-compressor-xlm-roberta-large
+EV="--n-per-task 60 --n-per-lang 50"
 stamp(){ echo "=== [$(date '+%F %T')] $*"; }
-if ! python -c "import vllm" 2>/dev/null; then stamp install; pip install -q vllm 2>&1 | tail -2; fi
-pip install -q llmlingua jieba rouge fuzzywuzzy 2>&1 | tail -2
-pip list 2>/dev/null | grep -i -E "^(vllm|torch|transformers|datasets|llmlingua) " 
+if ! python -c "import vllm" 2>/dev/null; then stamp install vllm; pip install -q vllm 2>&1 | tail -2; fi
+python -c "import llmlingua, jieba, rouge, fuzzywuzzy" 2>/dev/null || pip install -q llmlingua jieba rouge fuzzywuzzy 2>&1 | tail -2
+pip list 2>/dev/null | grep -i -E "^(vllm|torch|transformers|datasets|llmlingua) "
+mkdir -p /content/eval/qwen
 for S in $STAGES; do
+  stamp "$S"
   case $S in
-    gen)   stamp gen;   python gen_labels.py --out-dir /content/labels || exit 1 ;;
-    train) stamp train; python train.py --data /content/labels/labels.jsonl --out /content/ckpt-mbert || exit 1
-           rm -rf $OURS && cp -r /content/ckpt-mbert/final $OURS ;;
-    evalA) stamp evalA; python eval_compress.py --methods random,ms-mbert,ms-xlmr,ours --ours $OURS \
-             --n-per-task 60 --n-per-lang 50 --out /content/eval/compressed.jsonl || exit 1 ;;
-    evalB) stamp evalB; python eval_answer.py --inp /content/eval/compressed.jsonl --out /content/eval/answers.jsonl || exit 1 ;;
-    score) stamp score; python eval_score.py --inp /content/eval/answers.jsonl --out /content/eval/scores.json ;;
+    gen)        python gen_labels.py --out-dir /content/labels || exit 1 ;;
+    train)      python train.py --data /content/labels/labels.jsonl --out /content/ckpt-mbert || exit 1
+                rm -rf $OURS && cp -r /content/ckpt-mbert/final $OURS ;;
+    train_xlmr) python train.py --data /content/labels/labels.jsonl --base FacebookAI/xlm-roberta-large \
+                  --out /content/ckpt-xlmr --lr 1e-5 --bs 8 --grad-accum 2 || exit 1
+                rm -rf $OURS_XL && cp -r /content/ckpt-xlmr/final $OURS_XL ;;
+    evalA_xlmr) python eval_compress.py --methods ours --ours $OURS_XL --no-original $EV --out /content/eval/compressed_oursxl.jsonl || exit 1
+                sed -i 's/"method": "ours"/"method": "ours-xl"/' /content/eval/compressed_oursxl.jsonl ;;
+    evalB_xlmr) python eval_answer.py --inp /content/eval/compressed_oursxl.jsonl --out /content/eval/answers_oursxl.jsonl || exit 1 ;;
+    evalA_base) python eval_compress.py --methods random,ms-mbert,ms-xlmr $EV --out /content/eval/compressed_base.jsonl || exit 1 ;;
+    evalB_base) python eval_answer.py --inp /content/eval/compressed_base.jsonl --out /content/eval/answers_base.jsonl || exit 1 ;;
+    evalB_base_qwen) python eval_answer.py --target Qwen/Qwen3.5-9B --quant fp8 --inp /content/eval/compressed_base.jsonl --out /content/eval/qwen/answers_base.jsonl || exit 1 ;;
+    evalB_ours_qwen) python eval_answer.py --target Qwen/Qwen3.5-9B --quant fp8 --inp /content/eval/compressed_ours.jsonl --out /content/eval/qwen/answers_ours.jsonl || exit 1 ;;
+    evalB_xlmr_qwen) python eval_answer.py --target Qwen/Qwen3.5-9B --quant fp8 --inp /content/eval/compressed_oursxl.jsonl --out /content/eval/qwen/answers_oursxl.jsonl || exit 1 ;;
+    evalA_ours) python eval_compress.py --methods ours --ours $OURS --no-original $EV --out /content/eval/compressed_ours.jsonl || exit 1 ;;
+    evalB_ours) python eval_answer.py --inp /content/eval/compressed_ours.jsonl --out /content/eval/answers_ours.jsonl || exit 1 ;;
+    score)      cat /content/eval/answers_*.jsonl > /content/eval/answers_all.jsonl
+                python eval_score.py --inp /content/eval/answers_all.jsonl --out /content/eval/scores.json
+                if ls /content/eval/qwen/answers_*.jsonl >/dev/null 2>&1; then
+                  cat /content/eval/qwen/answers_*.jsonl > /content/eval/qwen/answers_all.jsonl
+                  python eval_score.py --inp /content/eval/qwen/answers_all.jsonl --out /content/eval/qwen/scores.json; fi ;;
+    onnx)       python export_onnx.py --model $OURS --out /content/onnx || exit 1 ;;
+    package)    python package_dataset.py --inp /content/labels/labels.jsonl --out /content/dataset || exit 1 ;;
   esac
 done
 stamp ALL_DONE

@@ -24,6 +24,7 @@ def main():
     ap.add_argument("--max-ctx-words", type=int, default=6000)
     ap.add_argument("--out", default="/content/eval/compressed.jsonl")
     ap.add_argument("--seed", type=int, default=7)
+    ap.add_argument("--no-original", action="store_true", help="skip writing uncompressed rows")
     args = ap.parse_args()
     os.makedirs(os.path.dirname(args.out), exist_ok=True)
 
@@ -98,7 +99,7 @@ def main():
         for l in open(args.out):
             r = json.loads(l); done.add((r["method"], r["rate"]))
     fout = open(args.out, "a")
-    if ("original", 1.0) not in done:
+    if ("original", 1.0) not in done and not args.no_original:
         for it in items:
             fout.write(json.dumps({**it, "method": "original", "rate": 1.0, "compressed": it["context"],
                                    "seconds": 0.0}, ensure_ascii=False) + "\n")

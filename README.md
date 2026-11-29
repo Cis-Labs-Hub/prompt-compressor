@@ -17,7 +17,8 @@ approach with:
 
 - **17 languages plus English** across web, encyclopedia, meeting and multi-turn chat text;
 - permissively licensed sources, with a per-example `source` and `license` field;
-- an **Apache-2.0 teacher** (`Qwen/Qwen3.5-9B`) following the LLMLingua-2 word-deletion protocol;
+- an **Apache-2.0 teacher** (`google/gemma-4-26B-A4B-it`) following the LLMLingua-2 word-deletion protocol,
+  with an explicit per-chunk length budget;
 - the **same architecture and API** (`bert-base-multilingual-cased`, label 1 = keep), so it is
   a drop-in for `llmlingua.PromptCompressor(..., use_llmlingua2=True)`.
 
@@ -29,7 +30,7 @@ approach with:
 | 2. Labels | `src/gen_labels.py` | builds a deterministic chunk pool, **decontaminates it against every eval context** (13-gram overlap), compresses each chunk with the teacher in vLLM, aligns the output to mBERT words, and stores the keep/drop labels (resumable) |
 | 3. Train | `src/train.py` | QC filters (deletion-only, no truncation, sane keep ratio), then fine-tunes `bert-base-multilingual-cased` for token classification; per-language held-out AUC |
 | 4. Eval A | `eval/eval_compress.py` | compresses eval contexts with each method **through the real `llmlingua` library** (which also checks drop-in compatibility) |
-| 5. Eval B | `eval/eval_answer.py` | answers with a target LLM from a **different family than the teacher** (`google/gemma-4-12B-it`), to avoid a home-field advantage |
+| 5. Eval B | `eval/eval_answer.py` | answers with two target LLMs: `Qwen/Qwen3.5-9B` (independent of the Gemma teacher) and `google/gemma-4-12B-it` |
 | 6. Score | `eval/eval_score.py` | official LongBench metrics; token F1 + answer-hit for TyDi-RAG |
 
 `scripts/pipeline_full.sh` runs steps 2–6 end-to-end on a single 24 GB GPU (we use a Colab L4).
@@ -51,7 +52,20 @@ word) and keeps the top-scoring words. Our labels are computed on exactly those 
 | Multi-turn chat, 30+ languages | `OpenAssistant/oasst2` | Apache-2.0 |
 | Multilingual web, 17 languages | `HuggingFaceFW/fineweb-2` | ODC-BY-1.0 |
 
-Teacher: `Qwen/Qwen3.5-9B` (Apache-2.0).
+Teacher: `google/gemma-4-26B-A4B-it` (Apache-2.0), run as 4-bit AWQ (`cyankiwi/gemma-4-26B-A4B-it-AWQ-4bit`) on one L4.
+
+### Teacher selection (pilots, 350 chunks × 14 sources)
+
+| Teacher / prompt | keep @ target 0.33 | keep @ target 0.50 | median variation |
+|---|---|---|---|
+| Qwen3.5-9B, original LLMLingua-2 prompt | ≈1.00 (echoes input) | ≈1.00 | 0.00 |
+| Qwen3.5-9B, + length budget + 1-shot | 0.63 | 0.88 | 0.03–0.04 |
+| Qwen3.5-9B, same, two passes | 0.59 | 0.85 | 0.03–0.04 |
+| **Gemma-4-26B-A4B, + length budget + 1-shot** | **0.41** | **0.58** | 0.02–0.03 |
+
+The original prompt relies on the teacher compressing aggressively on its own (as GPT-4 did); open
+models need an explicit word budget. Variation = share of teacher words that do not align to the
+original (paraphrase); rows above 0.10 are filtered before training.
 
 ## Evaluation protocol
 
