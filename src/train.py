@@ -64,7 +64,13 @@ def build_encoder(base, max_len=512):
                     tl[i] = word_label.get(w, -100)
             ids = tok.convert_tokens_to_ids(toks)[: max_len - 2]
             tl = tl[: max_len - 2]
-            input_ids = [tok.cls_token_id] + ids + [tok.sep_token_id]
+            # llmlingua <= 0.2.2 builds TokenClfDataset without model_name, so XLM-R models get the literal
+            # "[CLS]"/"[SEP]" strings -> <unk> ids at inference. Train on both forms (seeded per row) so the
+            # model is robust to today's llmlingua and to a future fix that sends <s> ... </s>.
+            if random.Random("ends" + r["id"]).random() < 0.5:
+                input_ids = [tok.unk_token_id] + ids + [tok.unk_token_id]
+            else:
+                input_ids = [tok.cls_token_id] + ids + [tok.sep_token_id]
             labels = [-100] + tl + [-100]
             return {"input_ids": input_ids, "attention_mask": [1] * len(input_ids), "labels": labels,
                     "source": r["source"], "lang": r["lang"]}
