@@ -57,7 +57,10 @@ def main():
     CH = 2000
     with open(args.out, "a") as f:
         for b in range(0, len(rows), CH):
-            outs = llm.chat(msgs[b:b + CH], sps[b:b + CH], use_tqdm=False)
+            # Qwen3.5 thinks by default and would spend the short answer budget on a "Thinking Process" trace.
+            # Applied to Qwen only, so Gemma runs keep exactly the configuration they were scored with.
+            kw = {"chat_template_kwargs": {"enable_thinking": False}} if "qwen" in args.target.lower() else {}
+            outs = llm.chat(msgs[b:b + CH], sps[b:b + CH], use_tqdm=False, **kw)
             for r, o in zip(rows[b:b + CH], outs):
                 f.write(json.dumps({"set": r["set"], "task": r["task"], "idx": r["idx"], "lang": r["lang"],
                                     "method": r["method"], "rate": r["rate"], "pred": o.outputs[0].text,
