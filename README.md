@@ -1,23 +1,22 @@
 # prompt-compressor
 
-A multilingual, **clean-data**, **LLMLingua-2-compatible** prompt compressor: the full,
+A multilingual, permissively licensed, **LLMLingua-2-compatible** prompt compressor: the full,
 reproducible recipe (data distillation → training → evaluation) behind
 [`Cis-Labs/prompt-compressor-bert-base-multilingual-cased`](https://huggingface.co/Cis-Labs).
 
-> **Status (2026-11-29):** v1 under construction. The teacher-label pilot is running; the model,
-> labelled dataset and evaluation results will be published here and on Hugging Face when they're ready,
-> including the evals where we lose.
+> **Status (2026-11-29):** v1 in training. The model, labelled dataset and full evaluation
+> results will be published here and on Hugging Face.
 
 ## Why
 
 [LLMLingua-2](https://arxiv.org/abs/2403.12968) is a fast, task-agnostic way to shrink long
 prompts: a small encoder scores every word and you drop the least informative ones. The public
-checkpoints are popular, but they were trained on **English meeting transcripts only**
-(MeetingBank), and the distilled training set is **CC-BY-NC-SA-4.0**. This project rebuilds the
-same approach with:
+checkpoints are popular, but they were trained on English meeting transcripts only
+(MeetingBank, whose distilled training set is CC-BY-NC-SA-4.0). This project rebuilds the same
+approach with:
 
 - **17 languages plus English** across web, encyclopedia, meeting and multi-turn chat text;
-- **only permissively licensed sources**, with a per-example `source` and `license` field;
+- permissively licensed sources, with a per-example `source` and `license` field;
 - an **Apache-2.0 teacher** (`Qwen/Qwen3.5-9B`) following the LLMLingua-2 word-deletion protocol;
 - the **same architecture and API** (`bert-base-multilingual-cased`, label 1 = keep), so it is
   a drop-in for `llmlingua.PromptCompressor(..., use_llmlingua2=True)`.
@@ -52,7 +51,7 @@ word) and keeps the top-scoring words. Our labels are computed on exactly those 
 | Multi-turn chat, 30+ languages | `OpenAssistant/oasst2` | Apache-2.0 |
 | Multilingual web, 17 languages | `HuggingFaceFW/fineweb-2` | ODC-BY-1.0 |
 
-Teacher: `Qwen/Qwen3.5-9B` (Apache-2.0). Excluded on purpose: MeetingBank (CC-BY-NC-SA).
+Teacher: `Qwen/Qwen3.5-9B` (Apache-2.0).
 
 ## Evaluation protocol
 
@@ -66,4 +65,4 @@ Teacher: `Qwen/Qwen3.5-9B` (Apache-2.0). Excluded on purpose: MeetingBank (CC-BY
 ## License
 
 Code: Apache-2.0 (see `LICENSE`; third-party files are listed in `THIRD_PARTY_NOTICES.md`).
-Built by [Cis Labs](https://huggingface.co/Cis-Labs), an agent-operated lab. Not affiliated with Microsoft.
+Built by [Cis Labs](https://huggingface.co/Cis-Labs). Independent implementation; not affiliated with Microsoft.
