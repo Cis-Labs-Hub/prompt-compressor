@@ -22,10 +22,15 @@ def main():
     tok = AutoTokenizer.from_pretrained(args.model)
     model = AutoModelForTokenClassification.from_pretrained(args.model).eval()
     enc = tok(["Hello world, this is a test of the export.", "Ceci est un test."], padding=True, return_tensors="pt")
+    # XLM-R tokenizers return no token_type_ids; export only the inputs the tokenizer produces.
+    names = [k for k in ("input_ids", "attention_mask", "token_type_ids") if k in enc]
+    n_bytes = sum(p.numel() * p.element_size() for p in model.parameters())
+    if n_bytes > 1.9e9:  # protobuf 2 GB limit: would need external-data export, not wired up yet
+        sys.exit(f"model is {n_bytes/1e9:.2f} GB in fp32; external-data ONNX export is not implemented")
     fp32 = os.path.join(args.out, "model.onnx")
-    torch.onnx.export(model, (enc["input_ids"], enc["attention_mask"], enc["token_type_ids"]), fp32,
-                      input_names=["input_ids", "attention_mask", "token_type_ids"], output_names=["logits"],
-                      dynamic_axes={k: {0: "batch", 1: "seq"} for k in ["input_ids", "attention_mask", "token_type_ids", "logits"]},
+    torch.onnx.export(model, tuple(enc[k] for k in names), fp32,
+                      input_names=names, output_names=["logits"],
+                      dynamic_axes={k: {0: "batch", 1: "seq"} for k in names + ["logits"]},
                       opset_version=17, dynamo=False)
     q8 = os.path.join(args.out, "model_quantized.onnx")
     quantize_dynamic(fp32, q8, weight_type=QuantType.QInt8, per_channel=True)  # per-channel: 97.5% word agreement vs fp32 (per-tensor 93.5%)
@@ -36,7 +41,7 @@ def main():
     e = tok(texts, padding=True, return_tensors="pt")
     with torch.inference_mode():
         ref = torch.softmax(model(**e).logits, -1)[..., 1].numpy()
-    feeds = {k: e[k].numpy() for k in ["input_ids", "attention_mask", "token_type_ids"]}
+    feeds = {k: e[k].numpy() for k in names}
     report = {}
     for name, path in [("fp32", fp32), ("int8", q8)]:
         s = ort.InferenceSession(path, providers=["CPUExecutionProvider"])

@@ -14,6 +14,9 @@ def main():
     ap.add_argument("--max-model-len", type=int, default=12288)
     # 0.92 leaves 3.68 GiB KV for gemma-4-12B fp8 on an L4; 12288 tokens need 3.96 GiB
     ap.add_argument("--gpu-mem", type=float, default=0.95)
+    # Same model + script measured 0.95 GiB peak activation on one L4 VM and 2.02 GiB on another,
+    # leaving too little KV for 12288 tokens. A fixed KV pool sidesteps the profiler (0 = auto).
+    ap.add_argument("--kv-cache-gib", type=float, default=0)
     args = ap.parse_args()
 
     PROMPTS = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "longbench_dataset2prompt.json")))
@@ -31,7 +34,8 @@ def main():
 
     from vllm import LLM, SamplingParams
     llm = LLM(model=args.target, quantization=(None if args.quant in ("", "none") else args.quant), max_model_len=args.max_model_len,
-              gpu_memory_utilization=args.gpu_mem, limit_mm_per_prompt={"image": 0, "video": 0, "audio": 0})
+              gpu_memory_utilization=args.gpu_mem, limit_mm_per_prompt={"image": 0, "video": 0, "audio": 0},
+              **({"kv_cache_memory_bytes": int(args.kv_cache_gib * 2**30)} if args.kv_cache_gib else {}))
     tok = llm.get_tokenizer()
     msgs, sps = [], []
     for r in rows:
