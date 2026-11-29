@@ -11,7 +11,7 @@ def main():
     ap.add_argument("--out", default="/content/eval/answers.jsonl")
     ap.add_argument("--target", default="google/gemma-4-12B-it")
     ap.add_argument("--quant", default="fp8")
-    ap.add_argument("--max-model-len", type=int, default=16384)
+    ap.add_argument("--max-model-len", type=int, default=12288)
     args = ap.parse_args()
 
     PROMPTS = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "longbench_dataset2prompt.json")))
@@ -29,7 +29,7 @@ def main():
 
     from vllm import LLM, SamplingParams
     llm = LLM(model=args.target, quantization=(None if args.quant in ("", "none") else args.quant), max_model_len=args.max_model_len,
-              gpu_memory_utilization=0.90, limit_mm_per_prompt={"image": 0, "video": 0, "audio": 0})
+              gpu_memory_utilization=0.92, limit_mm_per_prompt={"image": 0, "video": 0, "audio": 0})
     tok = llm.get_tokenizer()
     msgs, sps = [], []
     for r in rows:
