@@ -28,7 +28,7 @@ def main():
                       dynamic_axes={k: {0: "batch", 1: "seq"} for k in ["input_ids", "attention_mask", "token_type_ids", "logits"]},
                       opset_version=17, dynamo=False)
     q8 = os.path.join(args.out, "model_quantized.onnx")
-    quantize_dynamic(fp32, q8, weight_type=QuantType.QInt8)
+    quantize_dynamic(fp32, q8, weight_type=QuantType.QInt8, per_channel=True)  # per-channel: 97.5% word agreement vs fp32 (per-tensor 93.5%)
 
     texts = ["The quarterly report shows revenue grew 12% while costs fell, driven by lower energy prices.",
              "東京で開かれた会議では、来年度の予算について議論されました。",

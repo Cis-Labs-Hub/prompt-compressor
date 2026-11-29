@@ -12,6 +12,8 @@ def main():
     ap.add_argument("--target", default="google/gemma-4-12B-it")
     ap.add_argument("--quant", default="fp8")
     ap.add_argument("--max-model-len", type=int, default=12288)
+    # 0.92 leaves 3.68 GiB KV for gemma-4-12B fp8 on an L4; 12288 tokens need 3.96 GiB
+    ap.add_argument("--gpu-mem", type=float, default=0.95)
     args = ap.parse_args()
 
     PROMPTS = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "longbench_dataset2prompt.json")))
@@ -29,7 +31,7 @@ def main():
 
     from vllm import LLM, SamplingParams
     llm = LLM(model=args.target, quantization=(None if args.quant in ("", "none") else args.quant), max_model_len=args.max_model_len,
-              gpu_memory_utilization=0.92, limit_mm_per_prompt={"image": 0, "video": 0, "audio": 0})
+              gpu_memory_utilization=args.gpu_mem, limit_mm_per_prompt={"image": 0, "video": 0, "audio": 0})
     tok = llm.get_tokenizer()
     msgs, sps = [], []
     for r in rows:

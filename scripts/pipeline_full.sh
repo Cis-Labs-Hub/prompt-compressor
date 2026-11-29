@@ -15,29 +15,29 @@ mkdir -p /content/eval/qwen
 for S in $STAGES; do
   stamp "$S"
   case $S in
-    gen)        python gen_labels.py --out-dir /content/labels || exit 1 ;;
-    train)      python train.py --data /content/labels/labels.jsonl --out /content/ckpt-mbert || exit 1
+    gen)        python gen_labels.py --out-dir /content/labels || { stamp "STAGE_FAILED $S"; exit 1; } ;;
+    train)      python train.py --data /content/labels/labels.jsonl --out /content/ckpt-mbert || { stamp "STAGE_FAILED $S"; exit 1; }
                 rm -rf $OURS && cp -r /content/ckpt-mbert/final $OURS ;;
     train_xlmr) python train.py --data /content/labels/labels.jsonl --base FacebookAI/xlm-roberta-large \
-                  --out /content/ckpt-xlmr --lr 1e-5 --bs 8 --grad-accum 2 || exit 1
+                  --out /content/ckpt-xlmr --lr 1e-5 --bs 8 --grad-accum 2 || { stamp "STAGE_FAILED $S"; exit 1; }
                 rm -rf $OURS_XL && cp -r /content/ckpt-xlmr/final $OURS_XL ;;
-    evalA_xlmr) python eval_compress.py --methods ours --ours $OURS_XL --no-original $EV --out /content/eval/compressed_oursxl.jsonl || exit 1
+    evalA_xlmr) python eval_compress.py --methods ours --ours $OURS_XL --no-original $EV --out /content/eval/compressed_oursxl.jsonl || { stamp "STAGE_FAILED $S"; exit 1; }
                 sed -i 's/"method": "ours"/"method": "ours-xl"/' /content/eval/compressed_oursxl.jsonl ;;
-    evalB_xlmr) python eval_answer.py --inp /content/eval/compressed_oursxl.jsonl --out /content/eval/answers_oursxl.jsonl || exit 1 ;;
-    evalA_base) python eval_compress.py --methods random,ms-mbert,ms-xlmr $EV --out /content/eval/compressed_base.jsonl || exit 1 ;;
-    evalB_base) python eval_answer.py --inp /content/eval/compressed_base.jsonl --out /content/eval/answers_base.jsonl || exit 1 ;;
-    evalB_base_qwen) python eval_answer.py --target Qwen/Qwen3.5-9B --quant fp8 --inp /content/eval/compressed_base.jsonl --out /content/eval/qwen/answers_base.jsonl || exit 1 ;;
-    evalB_ours_qwen) python eval_answer.py --target Qwen/Qwen3.5-9B --quant fp8 --inp /content/eval/compressed_ours.jsonl --out /content/eval/qwen/answers_ours.jsonl || exit 1 ;;
-    evalB_xlmr_qwen) python eval_answer.py --target Qwen/Qwen3.5-9B --quant fp8 --inp /content/eval/compressed_oursxl.jsonl --out /content/eval/qwen/answers_oursxl.jsonl || exit 1 ;;
-    evalA_ours) python eval_compress.py --methods ours --ours $OURS --no-original $EV --out /content/eval/compressed_ours.jsonl || exit 1 ;;
-    evalB_ours) python eval_answer.py --inp /content/eval/compressed_ours.jsonl --out /content/eval/answers_ours.jsonl || exit 1 ;;
+    evalB_xlmr) python eval_answer.py --inp /content/eval/compressed_oursxl.jsonl --out /content/eval/answers_oursxl.jsonl || { stamp "STAGE_FAILED $S"; exit 1; } ;;
+    evalA_base) python eval_compress.py --methods random,ms-mbert,ms-xlmr $EV --out /content/eval/compressed_base.jsonl || { stamp "STAGE_FAILED $S"; exit 1; } ;;
+    evalB_base) python eval_answer.py --inp /content/eval/compressed_base.jsonl --out /content/eval/answers_base.jsonl || { stamp "STAGE_FAILED $S"; exit 1; } ;;
+    evalB_base_qwen) python eval_answer.py --target Qwen/Qwen3.5-9B --quant fp8 --inp /content/eval/compressed_base.jsonl --out /content/eval/qwen/answers_base.jsonl || { stamp "STAGE_FAILED $S"; exit 1; } ;;
+    evalB_ours_qwen) python eval_answer.py --target Qwen/Qwen3.5-9B --quant fp8 --inp /content/eval/compressed_ours.jsonl --out /content/eval/qwen/answers_ours.jsonl || { stamp "STAGE_FAILED $S"; exit 1; } ;;
+    evalB_xlmr_qwen) python eval_answer.py --target Qwen/Qwen3.5-9B --quant fp8 --inp /content/eval/compressed_oursxl.jsonl --out /content/eval/qwen/answers_oursxl.jsonl || { stamp "STAGE_FAILED $S"; exit 1; } ;;
+    evalA_ours) python eval_compress.py --methods ours --ours $OURS --no-original $EV --out /content/eval/compressed_ours.jsonl || { stamp "STAGE_FAILED $S"; exit 1; } ;;
+    evalB_ours) python eval_answer.py --inp /content/eval/compressed_ours.jsonl --out /content/eval/answers_ours.jsonl || { stamp "STAGE_FAILED $S"; exit 1; } ;;
     score)      cat /content/eval/answers_*.jsonl > /content/eval/answers_all.jsonl
                 python eval_score.py --inp /content/eval/answers_all.jsonl --out /content/eval/scores.json
                 if ls /content/eval/qwen/answers_*.jsonl >/dev/null 2>&1; then
                   cat /content/eval/qwen/answers_*.jsonl > /content/eval/qwen/answers_all.jsonl
                   python eval_score.py --inp /content/eval/qwen/answers_all.jsonl --out /content/eval/qwen/scores.json; fi ;;
-    onnx)       python export_onnx.py --model $OURS --out /content/onnx || exit 1 ;;
-    package)    python package_dataset.py --inp /content/labels/labels.jsonl --out /content/dataset || exit 1 ;;
+    onnx)       python export_onnx.py --model $OURS --out /content/onnx || { stamp "STAGE_FAILED $S"; exit 1; } ;;
+    package)    python package_dataset.py --inp /content/labels/labels.jsonl --out /content/dataset || { stamp "STAGE_FAILED $S"; exit 1; } ;;
   esac
 done
 stamp ALL_DONE

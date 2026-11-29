@@ -98,10 +98,14 @@ def main():
     ap.add_argument("--max-var", type=float, default=0.10)
     ap.add_argument("--val-frac", type=float, default=0.03)
     ap.add_argument("--seed", type=int, default=42)
+    ap.add_argument("--limit", type=int, default=0, help="smoke test: use only the first N rows")
+    ap.add_argument("--max-steps", type=int, default=-1, help="smoke test: stop after N optimizer steps")
     args = ap.parse_args()
     t0 = time.time()
 
     rows = [json.loads(l) for l in open(args.data)]
+    if args.limit:
+        rows = rows[:args.limit]
     n0 = len(rows)
     rows = [r for r in rows if r.get("finish") == "stop" and r["variation"] <= args.max_var
             and 0.08 <= r["keep_ratio"] <= 0.92 and r["n_orig"] >= 30]
@@ -144,14 +148,23 @@ def main():
         return {"acc": float((pred == y).mean()), "f1_keep": float(f1), "auc": float(roc_auc_score(y, s))}
 
 
+    # transformers 5.x renamed warmup_ratio -> warmup_steps (float < 1 = ratio) and
+    # group_by_length -> train_sampling_strategy="group_by_length"; support both.
+    import inspect
+    tp = inspect.signature(TrainingArguments.__init__).parameters
+    compat = ({"warmup_ratio": 0.06} if "warmup_ratio" in tp else {"warmup_steps": 0.06})
+    compat.update({"group_by_length": True} if "group_by_length" in tp
+                  else {"train_sampling_strategy": "group_by_length"})
+    strat = "steps" if args.max_steps > 0 else "epoch"
     targs = TrainingArguments(
-        output_dir=args.out, num_train_epochs=args.epochs, learning_rate=args.lr,
-        per_device_train_batch_size=args.bs, gradient_accumulation_steps=args.grad_accum, per_device_eval_batch_size=64, warmup_ratio=0.06,
+        output_dir=args.out, num_train_epochs=args.epochs, max_steps=args.max_steps, learning_rate=args.lr,
+        per_device_train_batch_size=args.bs, gradient_accumulation_steps=args.grad_accum, per_device_eval_batch_size=64,
         weight_decay=0.01, lr_scheduler_type="cosine", bf16=torch.cuda.is_bf16_supported(),
-        fp16=not torch.cuda.is_bf16_supported(), eval_strategy="epoch", save_strategy="epoch",
+        fp16=not torch.cuda.is_bf16_supported(), eval_strategy=strat, save_strategy=strat,
+        eval_steps=max(1, args.max_steps), save_steps=max(1, args.max_steps),
         save_total_limit=2, load_best_model_at_end=True, metric_for_best_model="auc",
-        logging_steps=100, report_to=[], seed=args.seed, dataloader_num_workers=2,
-        group_by_length=True)
+        logging_steps=100 if args.max_steps <= 0 else 5, report_to=[], seed=args.seed, dataloader_num_workers=2,
+        **compat)
     tr = Trainer(model=model, args=targs, train_dataset=dtrain, eval_dataset=dval,
                  data_collator=DataCollatorForTokenClassification(tok), compute_metrics=metrics)
     tr.train()
