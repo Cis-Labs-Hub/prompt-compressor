@@ -71,7 +71,7 @@ original (paraphrase); rows above 0.10 are filtered before training.
 
 - **LongBench** (MIT): multifieldqa_en, qasper, hotpotqa, 2wikimqa, musique, qmsum, triviaqa,
   multifieldqa_zh, dureader; 60 seeded samples per task, contexts middle-truncated to 6k words.
-- **TyDi-RAG** (built from TyDi QA GoldP validation, Apache-2.0): 10 languages, 50 questions each;
+- **TyDi-RAG** (built from TyDi QA GoldP validation, Apache-2.0): 9 languages, 50 questions each;
   the gold passage is shuffled among 7 same-language distractors.
 - **Methods:** no compression · random word drop · `microsoft/llmlingua-2-bert-base-multilingual-cased-meetingbank`
   · `microsoft/llmlingua-2-xlm-roberta-large-meetingbank` · ours. Rates 0.5 (2x) and 0.33 (3x).

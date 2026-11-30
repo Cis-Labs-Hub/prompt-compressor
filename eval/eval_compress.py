@@ -4,7 +4,7 @@ Eval sets (all evaluation-only, never trained on; our training pool was
 decontaminated against these contexts by 13-gram overlap):
   - LongBench (THUDM/LongBench, MIT): multifieldqa_en, qasper, hotpotqa, 2wikimqa,
     musique, qmsum, triviaqa (en) + multifieldqa_zh, dureader (zh).
-  - TyDi-RAG: TyDi QA GoldP validation (apache-2.0), 10 languages; each question's
+  - TyDi-RAG: TyDi QA GoldP validation (apache-2.0), 9 languages (GoldP has no Japanese or Thai); each question's
     gold passage is shuffled among 7 same-language distractor passages.
 Contexts are first middle-truncated to --max-ctx-words words so every method sees
 the same input. Methods: random word drop, LLMLingua-2 compressors via the
@@ -31,7 +31,7 @@ def main():
     LB_TASKS = ["multifieldqa_en", "qasper", "hotpotqa", "2wikimqa", "musique", "qmsum",
                 "triviaqa", "multifieldqa_zh", "dureader"]
     ZH = {"multifieldqa_zh", "dureader"}
-    TYDI_LANGS = ["arabic", "bengali", "english", "finnish", "indonesian", "japanese",
+    TYDI_LANGS = ["arabic", "bengali", "english", "finnish", "indonesian",
                   "korean", "russian", "swahili", "telugu"]
     METHODS = {"ms-mbert": "microsoft/llmlingua-2-bert-base-multilingual-cased-meetingbank",
                "ms-xlmr": "microsoft/llmlingua-2-xlm-roberta-large-meetingbank"}
