@@ -1,0 +1,186 @@
+{
+ "rows": 30861,
+ "qc_pass": 28283,
+ "by_source": [
+  {
+   "source": "dialog",
+   "n": 2500,
+   "qc_pass": 2282,
+   "keep_ratio": 0.496,
+   "variation": 0.014
+  },
+  {
+   "source": "en_web",
+   "n": 4000,
+   "qc_pass": 3878,
+   "keep_ratio": 0.521,
+   "variation": 0.015
+  },
+  {
+   "source": "en_wiki",
+   "n": 2500,
+   "qc_pass": 2371,
+   "keep_ratio": 0.595,
+   "variation": 0.0
+  },
+  {
+   "source": "fw2_arb_Arab",
+   "n": 1200,
+   "qc_pass": 1000,
+   "keep_ratio": 0.516,
+   "variation": 0.046
+  },
+  {
+   "source": "fw2_cmn_Hani",
+   "n": 1199,
+   "qc_pass": 1103,
+   "keep_ratio": 0.724,
+   "variation": 0.0
+  },
+  {
+   "source": "fw2_deu_Latn",
+   "n": 1200,
+   "qc_pass": 1135,
+   "keep_ratio": 0.489,
+   "variation": 0.015
+  },
+  {
+   "source": "fw2_fra_Latn",
+   "n": 1200,
+   "qc_pass": 1141,
+   "keep_ratio": 0.464,
+   "variation": 0.016
+  },
+  {
+   "source": "fw2_hin_Deva",
+   "n": 1197,
+   "qc_pass": 1164,
+   "keep_ratio": 0.536,
+   "variation": 0.0
+  },
+  {
+   "source": "fw2_ind_Latn",
+   "n": 1200,
+   "qc_pass": 1164,
+   "keep_ratio": 0.529,
+   "variation": 0.022
+  },
+  {
+   "source": "fw2_ita_Latn",
+   "n": 1200,
+   "qc_pass": 1113,
+   "keep_ratio": 0.459,
+   "variation": 0.028
+  },
+  {
+   "source": "fw2_jpn_Jpan",
+   "n": 1200,
+   "qc_pass": 975,
+   "keep_ratio": 0.67,
+   "variation": 0.037
+  },
+  {
+   "source": "fw2_kor_Hang",
+   "n": 1200,
+   "qc_pass": 981,
+   "keep_ratio": 0.51,
+   "variation": 0.038
+  },
+  {
+   "source": "fw2_nld_Latn",
+   "n": 1200,
+   "qc_pass": 965,
+   "keep_ratio": 0.468,
+   "variation": 0.046
+  },
+  {
+   "source": "fw2_pol_Latn",
+   "n": 1200,
+   "qc_pass": 1024,
+   "keep_ratio": 0.508,
+   "variation": 0.038
+  },
+  {
+   "source": "fw2_por_Latn",
+   "n": 1199,
+   "qc_pass": 1104,
+   "keep_ratio": 0.48,
+   "variation": 0.025
+  },
+  {
+   "source": "fw2_rus_Cyrl",
+   "n": 1200,
+   "qc_pass": 1099,
+   "keep_ratio": 0.521,
+   "variation": 0.034
+  },
+  {
+   "source": "fw2_spa_Latn",
+   "n": 1200,
+   "qc_pass": 1101,
+   "keep_ratio": 0.456,
+   "variation": 0.03
+  },
+  {
+   "source": "fw2_tur_Latn",
+   "n": 1200,
+   "qc_pass": 1139,
+   "keep_ratio": 0.554,
+   "variation": 0.015
+  },
+  {
+   "source": "fw2_ukr_Cyrl",
+   "n": 1200,
+   "qc_pass": 1102,
+   "keep_ratio": 0.516,
+   "variation": 0.029
+  },
+  {
+   "source": "fw2_vie_Latn",
+   "n": 1200,
+   "qc_pass": 1171,
+   "keep_ratio": 0.594,
+   "variation": 0.018
+  },
+  {
+   "source": "meeting_en",
+   "n": 1466,
+   "qc_pass": 1271,
+   "keep_ratio": 0.401,
+   "variation": 0.012
+  }
+ ],
+ "licenses": {
+  "odc-by-1.0": 24395,
+  "apache-2.0": 2500,
+  "QMSum MIT; AMI/ICSI cc-by-4.0; parliament OGL": 1466,
+  "cc-by-sa-3.0": 2500
+ },
+ "splits": {
+  "train": 29960,
+  "validation": 901
+ },
+ "src_license": {
+  "dialog": "apache-2.0",
+  "en_web": "odc-by-1.0",
+  "en_wiki": "cc-by-sa-3.0",
+  "fw2_arb_Arab": "odc-by-1.0",
+  "fw2_cmn_Hani": "odc-by-1.0",
+  "fw2_deu_Latn": "odc-by-1.0",
+  "fw2_fra_Latn": "odc-by-1.0",
+  "fw2_hin_Deva": "odc-by-1.0",
+  "fw2_ind_Latn": "odc-by-1.0",
+  "fw2_ita_Latn": "odc-by-1.0",
+  "fw2_jpn_Jpan": "odc-by-1.0",
+  "fw2_kor_Hang": "odc-by-1.0",
+  "fw2_nld_Latn": "odc-by-1.0",
+  "fw2_pol_Latn": "odc-by-1.0",
+  "fw2_por_Latn": "odc-by-1.0",
+  "fw2_rus_Cyrl": "odc-by-1.0",
+  "fw2_spa_Latn": "odc-by-1.0",
+  "fw2_tur_Latn": "odc-by-1.0",
+  "fw2_ukr_Cyrl": "odc-by-1.0",
+  "fw2_vie_Latn": "odc-by-1.0",
+  "meeting_en": "QMSum MIT; AMI/ICSI cc-by-4.0; parliament OGL"
+ }
+}

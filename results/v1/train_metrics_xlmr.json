@@ -1,0 +1,276 @@
+{
+  "overall": {
+    "eval_loss": 0.36768606305122375,
+    "eval_acc": 0.835367159066581,
+    "eval_f1_keep": 0.852598727053793,
+    "eval_auc": 0.9156784302979915,
+    "eval_runtime": 6.0703,
+    "eval_samples_per_second": 135.908,
+    "eval_steps_per_second": 2.142,
+    "epoch": 3.0
+  },
+  "per_group": {
+    "source:dialog": {
+      "n": 80,
+      "auc": 0.917,
+      "acc": 0.8321
+    },
+    "source:en_web": {
+      "n": 107,
+      "auc": 0.9093,
+      "acc": 0.8252
+    },
+    "source:en_wiki": {
+      "n": 76,
+      "auc": 0.9226,
+      "acc": 0.8432
+    },
+    "source:fw2_arb_Arab": {
+      "n": 35,
+      "auc": 0.9085,
+      "acc": 0.8272
+    },
+    "source:fw2_cmn_Hani": {
+      "n": 31,
+      "auc": 0.916,
+      "acc": 0.8315
+    },
+    "source:fw2_deu_Latn": {
+      "n": 39,
+      "auc": 0.9171,
+      "acc": 0.8403
+    },
+    "source:fw2_fra_Latn": {
+      "n": 27,
+      "auc": 0.9126,
+      "acc": 0.8379
+    },
+    "source:fw2_hin_Deva": {
+      "n": 32,
+      "auc": 0.9025,
+      "acc": 0.8219
+    },
+    "source:fw2_ind_Latn": {
+      "n": 31,
+      "auc": 0.9157,
+      "acc": 0.8344
+    },
+    "source:fw2_ita_Latn": {
+      "n": 27,
+      "auc": 0.9221,
+      "acc": 0.8416
+    },
+    "source:fw2_jpn_Jpan": {
+      "n": 26,
+      "auc": 0.9152,
+      "acc": 0.8332
+    },
+    "source:fw2_kor_Hang": {
+      "n": 17,
+      "auc": 0.9187,
+      "acc": 0.842
+    },
+    "source:fw2_nld_Latn": {
+      "n": 36,
+      "auc": 0.911,
+      "acc": 0.8309
+    },
+    "source:fw2_pol_Latn": {
+      "n": 32,
+      "auc": 0.9106,
+      "acc": 0.8291
+    },
+    "source:fw2_por_Latn": {
+      "n": 45,
+      "auc": 0.9195,
+      "acc": 0.8447
+    },
+    "source:fw2_rus_Cyrl": {
+      "n": 26,
+      "auc": 0.921,
+      "acc": 0.8512
+    },
+    "source:fw2_spa_Latn": {
+      "n": 26,
+      "auc": 0.9367,
+      "acc": 0.8562
+    },
+    "source:fw2_tur_Latn": {
+      "n": 39,
+      "auc": 0.9321,
+      "acc": 0.8573
+    },
+    "source:fw2_ukr_Cyrl": {
+      "n": 32,
+      "auc": 0.9027,
+      "acc": 0.8215
+    },
+    "source:fw2_vie_Latn": {
+      "n": 28,
+      "auc": 0.9198,
+      "acc": 0.8349
+    },
+    "source:meeting_en": {
+      "n": 33,
+      "auc": 0.9138,
+      "acc": 0.8289
+    },
+    "lang:arb_Arab": {
+      "n": 35,
+      "auc": 0.9085,
+      "acc": 0.8272
+    },
+    "lang:ca": {
+      "n": 1,
+      "auc": 0.8907,
+      "acc": 0.8333
+    },
+    "lang:cmn_Hani": {
+      "n": 31,
+      "auc": 0.916,
+      "acc": 0.8315
+    },
+    "lang:de": {
+      "n": 1,
+      "auc": 0.916,
+      "acc": 0.8392
+    },
+    "lang:deu_Latn": {
+      "n": 39,
+      "auc": 0.9171,
+      "acc": 0.8403
+    },
+    "lang:en": {
+      "n": 245,
+      "auc": 0.9147,
+      "acc": 0.8323
+    },
+    "lang:es": {
+      "n": 25,
+      "auc": 0.9111,
+      "acc": 0.8287
+    },
+    "lang:fr": {
+      "n": 3,
+      "auc": 0.9321,
+      "acc": 0.8574
+    },
+    "lang:fra_Latn": {
+      "n": 27,
+      "auc": 0.9126,
+      "acc": 0.8379
+    },
+    "lang:hin_Deva": {
+      "n": 32,
+      "auc": 0.9025,
+      "acc": 0.8219
+    },
+    "lang:ind_Latn": {
+      "n": 31,
+      "auc": 0.9157,
+      "acc": 0.8344
+    },
+    "lang:it": {
+      "n": 3,
+      "auc": 0.8401,
+      "acc": 0.7521
+    },
+    "lang:ita_Latn": {
+      "n": 27,
+      "auc": 0.9221,
+      "acc": 0.8416
+    },
+    "lang:jpn_Jpan": {
+      "n": 26,
+      "auc": 0.9152,
+      "acc": 0.8332
+    },
+    "lang:kor_Hang": {
+      "n": 17,
+      "auc": 0.9187,
+      "acc": 0.842
+    },
+    "lang:nld_Latn": {
+      "n": 36,
+      "auc": 0.911,
+      "acc": 0.8309
+    },
+    "lang:pl": {
+      "n": 1,
+      "auc": 0.8913,
+      "acc": 0.8151
+    },
+    "lang:pol_Latn": {
+      "n": 32,
+      "auc": 0.9106,
+      "acc": 0.8291
+    },
+    "lang:por_Latn": {
+      "n": 45,
+      "auc": 0.9195,
+      "acc": 0.8447
+    },
+    "lang:pt-BR": {
+      "n": 3,
+      "auc": 0.9349,
+      "acc": 0.7937
+    },
+    "lang:ru": {
+      "n": 9,
+      "auc": 0.942,
+      "acc": 0.8618
+    },
+    "lang:rus_Cyrl": {
+      "n": 26,
+      "auc": 0.921,
+      "acc": 0.8512
+    },
+    "lang:spa_Latn": {
+      "n": 26,
+      "auc": 0.9367,
+      "acc": 0.8562
+    },
+    "lang:tur_Latn": {
+      "n": 39,
+      "auc": 0.9321,
+      "acc": 0.8573
+    },
+    "lang:uk-UA": {
+      "n": 1,
+      "auc": 0.9924,
+      "acc": 0.9412
+    },
+    "lang:ukr_Cyrl": {
+      "n": 32,
+      "auc": 0.9027,
+      "acc": 0.8215
+    },
+    "lang:vie_Latn": {
+      "n": 28,
+      "auc": 0.9198,
+      "acc": 0.8349
+    },
+    "lang:zh": {
+      "n": 4,
+      "auc": 0.9358,
+      "acc": 0.8422
+    }
+  },
+  "n_train": 27458,
+  "n_val": 825,
+  "args": {
+    "data": "/content/labels/labels.jsonl",
+    "base": "FacebookAI/xlm-roberta-large",
+    "out": "/content/ckpt-xlmr",
+    "epochs": 3,
+    "lr": 1e-05,
+    "bs": 8,
+    "grad_accum": 2,
+    "max_len": 512,
+    "max_var": 0.1,
+    "val_frac": 0.03,
+    "seed": 42,
+    "limit": 0,
+    "max_steps": -1
+  }
+}

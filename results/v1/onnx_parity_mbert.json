@@ -1,0 +1,16 @@
+{
+  "fp32": {
+    "max_abs_diff": 3.5762786865234375e-07,
+    "mean_abs_diff": 8.99871679393982e-08,
+    "median_split_agreement": 1.0,
+    "mb": 709.6,
+    "cpu_ms_batch3": 52.0
+  },
+  "int8": {
+    "max_abs_diff": 0.14539110660552979,
+    "mean_abs_diff": 0.015434148721396923,
+    "median_split_agreement": 1.0,
+    "mb": 178.5,
+    "cpu_ms_batch3": 21.3
+  }
+}

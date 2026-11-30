@@ -1,0 +1,276 @@
+{
+  "overall": {
+    "eval_loss": 0.4072941839694977,
+    "eval_acc": 0.8115537750080372,
+    "eval_f1_keep": 0.8387211472932531,
+    "eval_auc": 0.8920289299759949,
+    "eval_runtime": 2.3807,
+    "eval_samples_per_second": 346.53,
+    "eval_steps_per_second": 5.46,
+    "epoch": 3.0
+  },
+  "per_group": {
+    "source:dialog": {
+      "n": 80,
+      "auc": 0.89,
+      "acc": 0.8045
+    },
+    "source:en_web": {
+      "n": 107,
+      "auc": 0.8905,
+      "acc": 0.8078
+    },
+    "source:en_wiki": {
+      "n": 76,
+      "auc": 0.8883,
+      "acc": 0.8119
+    },
+    "source:fw2_arb_Arab": {
+      "n": 35,
+      "auc": 0.8829,
+      "acc": 0.8115
+    },
+    "source:fw2_cmn_Hani": {
+      "n": 31,
+      "auc": 0.8785,
+      "acc": 0.8002
+    },
+    "source:fw2_deu_Latn": {
+      "n": 39,
+      "auc": 0.9089,
+      "acc": 0.8251
+    },
+    "source:fw2_fra_Latn": {
+      "n": 27,
+      "auc": 0.8871,
+      "acc": 0.8049
+    },
+    "source:fw2_hin_Deva": {
+      "n": 32,
+      "auc": 0.8784,
+      "acc": 0.7966
+    },
+    "source:fw2_ind_Latn": {
+      "n": 31,
+      "auc": 0.9158,
+      "acc": 0.8409
+    },
+    "source:fw2_ita_Latn": {
+      "n": 27,
+      "auc": 0.8644,
+      "acc": 0.795
+    },
+    "source:fw2_jpn_Jpan": {
+      "n": 26,
+      "auc": 0.9217,
+      "acc": 0.8411
+    },
+    "source:fw2_kor_Hang": {
+      "n": 17,
+      "auc": 0.8966,
+      "acc": 0.8064
+    },
+    "source:fw2_nld_Latn": {
+      "n": 36,
+      "auc": 0.901,
+      "acc": 0.8201
+    },
+    "source:fw2_pol_Latn": {
+      "n": 32,
+      "auc": 0.9045,
+      "acc": 0.8237
+    },
+    "source:fw2_por_Latn": {
+      "n": 45,
+      "auc": 0.9107,
+      "acc": 0.8227
+    },
+    "source:fw2_rus_Cyrl": {
+      "n": 26,
+      "auc": 0.8979,
+      "acc": 0.807
+    },
+    "source:fw2_spa_Latn": {
+      "n": 26,
+      "auc": 0.879,
+      "acc": 0.8008
+    },
+    "source:fw2_tur_Latn": {
+      "n": 39,
+      "auc": 0.8852,
+      "acc": 0.8103
+    },
+    "source:fw2_ukr_Cyrl": {
+      "n": 32,
+      "auc": 0.923,
+      "acc": 0.8406
+    },
+    "source:fw2_vie_Latn": {
+      "n": 28,
+      "auc": 0.8638,
+      "acc": 0.7953
+    },
+    "source:meeting_en": {
+      "n": 33,
+      "auc": 0.8738,
+      "acc": 0.7844
+    },
+    "lang:arb_Arab": {
+      "n": 35,
+      "auc": 0.8829,
+      "acc": 0.8115
+    },
+    "lang:ca": {
+      "n": 1,
+      "auc": 0.9036,
+      "acc": 0.8382
+    },
+    "lang:cmn_Hani": {
+      "n": 31,
+      "auc": 0.8785,
+      "acc": 0.8002
+    },
+    "lang:de": {
+      "n": 1,
+      "auc": 0.8749,
+      "acc": 0.7726
+    },
+    "lang:deu_Latn": {
+      "n": 39,
+      "auc": 0.9089,
+      "acc": 0.8251
+    },
+    "lang:en": {
+      "n": 245,
+      "auc": 0.888,
+      "acc": 0.8044
+    },
+    "lang:es": {
+      "n": 25,
+      "auc": 0.8842,
+      "acc": 0.8086
+    },
+    "lang:fr": {
+      "n": 3,
+      "auc": 0.8535,
+      "acc": 0.7861
+    },
+    "lang:fra_Latn": {
+      "n": 27,
+      "auc": 0.8871,
+      "acc": 0.8049
+    },
+    "lang:hin_Deva": {
+      "n": 32,
+      "auc": 0.8784,
+      "acc": 0.7966
+    },
+    "lang:ind_Latn": {
+      "n": 31,
+      "auc": 0.9158,
+      "acc": 0.8409
+    },
+    "lang:it": {
+      "n": 3,
+      "auc": 0.9422,
+      "acc": 0.8749
+    },
+    "lang:ita_Latn": {
+      "n": 27,
+      "auc": 0.8644,
+      "acc": 0.795
+    },
+    "lang:jpn_Jpan": {
+      "n": 26,
+      "auc": 0.9217,
+      "acc": 0.8411
+    },
+    "lang:kor_Hang": {
+      "n": 17,
+      "auc": 0.8966,
+      "acc": 0.8064
+    },
+    "lang:nld_Latn": {
+      "n": 36,
+      "auc": 0.901,
+      "acc": 0.8201
+    },
+    "lang:pl": {
+      "n": 1,
+      "auc": 0.9833,
+      "acc": 0.9423
+    },
+    "lang:pol_Latn": {
+      "n": 32,
+      "auc": 0.9045,
+      "acc": 0.8237
+    },
+    "lang:por_Latn": {
+      "n": 45,
+      "auc": 0.9107,
+      "acc": 0.8227
+    },
+    "lang:pt-BR": {
+      "n": 3,
+      "auc": 0.9404,
+      "acc": 0.8355
+    },
+    "lang:ru": {
+      "n": 9,
+      "auc": 0.8405,
+      "acc": 0.7402
+    },
+    "lang:rus_Cyrl": {
+      "n": 26,
+      "auc": 0.8979,
+      "acc": 0.807
+    },
+    "lang:spa_Latn": {
+      "n": 26,
+      "auc": 0.879,
+      "acc": 0.8008
+    },
+    "lang:tur_Latn": {
+      "n": 39,
+      "auc": 0.8852,
+      "acc": 0.8103
+    },
+    "lang:uk-UA": {
+      "n": 1,
+      "auc": 0.9995,
+      "acc": 0.976
+    },
+    "lang:ukr_Cyrl": {
+      "n": 32,
+      "auc": 0.923,
+      "acc": 0.8406
+    },
+    "lang:vie_Latn": {
+      "n": 28,
+      "auc": 0.8638,
+      "acc": 0.7953
+    },
+    "lang:zh": {
+      "n": 4,
+      "auc": 0.8784,
+      "acc": 0.8139
+    }
+  },
+  "n_train": 27458,
+  "n_val": 825,
+  "args": {
+    "data": "/content/labels/labels.jsonl",
+    "base": "google-bert/bert-base-multilingual-cased",
+    "out": "/content/ckpt-mbert",
+    "epochs": 3,
+    "lr": 2e-05,
+    "bs": 16,
+    "grad_accum": 1,
+    "max_len": 512,
+    "max_var": 0.1,
+    "val_frac": 0.03,
+    "seed": 42,
+    "limit": 0,
+    "max_steps": -1
+  }
+}
